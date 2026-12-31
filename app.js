@@ -36,6 +36,20 @@ async function loadPlans() {
     $('#plans').innerHTML = `<div class="empty">Não consegui carregar os produtos agora.<br><span class="small">${esc(e.message)}</span></div>`;
   }
 }
+
+function planPhoto(p) {
+  const n = String(p.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const map = [
+    [/kit|completo|colecao/, 'kit-completo', 'Os 5 books da coleção Panela Esperta em uma cozinha'],
+    [/air\s*fryer/, 'air-fryer', 'Book de receitas de air fryer em uma cozinha, ao lado da air fryer'],
+    [/salada/, 'saladas', 'Book de saladas em uma cozinha, com ingredientes frescos'],
+    [/marmita/, 'marmitas-fit', 'Book de marmitas fit em uma cozinha, com marmitas organizadas'],
+    [/hamburguer|burger/, 'hamburgueres', 'Book de hambúrgueres em uma cozinha, com hambúrguer na chapa'],
+    [/caseira|jantar/, 'comida-caseira', 'Book de comida caseira em uma cozinha, com panela no fogão'],
+  ];
+  const hit = map.find(([re]) => re.test(n));
+  return hit ? `<img class="plan-photo" src="assets/produtos/${hit[1]}.svg" alt="${hit[2]}" loading="lazy" width="900" height="675">` : '';
+}
 function renderPlans(plans) {
   if (!plans.length) {
     $('#plans').innerHTML = '<div class="empty">Nenhum produto disponível no momento. Volte em breve.</div>';
@@ -44,6 +58,7 @@ function renderPlans(plans) {
   $('#plans').innerHTML = plans.map((p) => `
     <article class="plan ${p.highlight ? 'highlight' : ''}">
       ${p.highlight ? '<span class="tag">Oferta principal</span>' : ''}
+      ${planPhoto(p)}
       <h3>${esc(p.name)}</h3>
       ${p.duration_label ? `<div class="duration">${esc(p.duration_label)}</div>` : ''}
       ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ''}

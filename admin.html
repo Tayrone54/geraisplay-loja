@@ -4,15 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panela Esperta — Painel da loja</title>
-<link rel="icon" href="assets/logo.svg">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<meta name="theme-color" content="#fffaf1">
+<script>(function(){try{var t=localStorage.getItem('panela-esperta-tema');var d=t==='dark'||((!t||t==='auto')&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.dataset.themeMode=t||'auto';}catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}})();</script>
+<script src="assets/theme.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header><div class="wrap nav">
-  <img src="assets/logo.svg" alt="Gerais Play">
+  <img src="assets/logo.svg" alt="Logo Panela Esperta">
   <div class="brand">Panela <span>Esperta</span> <span class="small">painel da loja</span></div>
   <div class="spacer"></div>
   <a class="link" href="./">Ver loja</a>
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Tema: automático. Toque para trocar."><span data-theme-icon aria-hidden="true">◐</span><span data-theme-label>Auto</span></button>
   <button class="btn small-btn ghost" id="logout" style="display:none">Sair</button>
 </div></header>
 

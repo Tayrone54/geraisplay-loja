@@ -5,18 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panela Esperta — Books de receitas digitais</title>
 <meta name="description" content="Coleção Panela Esperta: 5 books digitais de receitas, 128 receitas no total. Entrega imediata em PDF após o pagamento, no Pix ou cartão.">
-<link rel="icon" href="assets/logo.svg">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<meta property="og:title" content="Panela Esperta — Books de receitas digitais">
+<meta property="og:description" content="5 books digitais de receitas, 128 receitas no total. Entrega imediata em PDF após o pagamento.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://loja.geraisplay.com.br/assets/produtos/kit-completo.svg">
+<meta name="theme-color" content="#fffaf1">
+<script>(function(){try{var t=localStorage.getItem('panela-esperta-tema');var d=t==='dark'||((!t||t==='auto')&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.dataset.themeMode=t||'auto';}catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}})();</script>
+<script src="assets/theme.js"></script>
 <link rel="stylesheet" href="style.css">
 <script src="https://sdk.mercadopago.com/js/v2"></script>
 </head>
 <body>
 <header><div class="wrap nav">
-  <img src="assets/logo.svg" alt="Gerais Play">
+  <img src="assets/logo.svg" alt="Logo Panela Esperta">
   <div class="brand">Panela <span>Esperta</span></div>
   <div class="spacer"></div>
   <a class="link" href="#planos">Comprar</a>
   <a class="link" href="#como-funciona">Como funciona</a>
   <a class="link" href="#faq">Dúvidas</a>
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Tema: automático. Toque para trocar."><span data-theme-icon aria-hidden="true">◐</span><span data-theme-label>Auto</span></button>
 </div></header>
 
 <main class="wrap">
@@ -32,7 +40,7 @@
         <span class="badge">🛡️ Garantia de 7 dias</span>
       </div>
     </div>
-    <img class="hero-logo" src="assets/logo.svg" alt="Logo Gerais Play">
+    <img class="hero-logo" src="assets/produtos/kit-completo.svg" alt="Os 5 books da coleção Panela Esperta em uma cozinha">
   </section>
 
   <h2 class="section" id="planos">Escolha seu book</h2>
@@ -57,6 +65,8 @@
 </main>
 
 <footer><div class="wrap">
+  <img class="footer-logo" src="assets/logo.svg" alt="Logo Panela Esperta">
+  <div class="footer-brand">Panela <span>Esperta</span></div>
   <div id="support"></div>
   <p>© <span id="year"></span> Panela Esperta. Todos os direitos reservados. Uso pessoal, proibida a revenda ou redistribuição dos books.</p>
 </div></footer>
