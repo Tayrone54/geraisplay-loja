@@ -11,7 +11,7 @@ async function api(path, options = {}) {
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(options.headers || {}) },
   });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && token) { logout(); }
+  if (res.status === 401 && token) logout();
   if (!res.ok) throw new Error(data.error || 'Algo deu errado.');
   return data;
 }
@@ -20,9 +20,12 @@ function msg(text, ok = true) {
   el.className = 'msg ' + (ok ? 'ok' : 'err');
   el.textContent = text;
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  setTimeout(() => { el.className = 'msg'; }, 6000);
+  setTimeout(() => { el.className = 'msg'; }, 7000);
 }
-const STATUS = { available: 'Disponível', reserved: 'Reservado', sold: 'Vendido', pending: 'Aguardando pagamento', delivered: 'Entregue', cancelled: 'Cancelado', sent: 'E-mail enviado', failed: 'E-mail falhou' };
+const STATUS = {
+  pending: 'Aguardando pagamento', paid: 'Aguardando envio', shipped: 'Postado',
+  delivered: 'Entregue', cancelled: 'Cancelado', sent: 'E-mail enviado', failed: 'E-mail falhou',
+};
 const pill = (s) => `<span class="pill ${esc(s)}">${esc(STATUS[s] || s)}</span>`;
 
 async function login() {
@@ -57,36 +60,33 @@ async function refreshAll() {
     ]);
     plansCache = plansData.plans;
     $('#stats').innerHTML = [
-      [fmt(dash.revenue_brl), 'em vendas entregues'],
-      [dash.orders_delivered, 'pedidos entregues'],
+      [fmt(dash.revenue_brl), 'em vendas pagas'],
+      [dash.orders_to_ship, 'aguardando envio'],
+      [dash.orders_shipped, 'postados'],
+      [dash.orders_delivered, 'entregues'],
       [dash.orders_pending, 'aguardando pagamento'],
-      [dash.stock_available, 'dados disponíveis'],
-      [dash.stock_sold, 'dados vendidos'],
       [dash.email_failed, 'e-mails com falha'],
     ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
     renderPlans(); renderOrders(ordersData.orders); fillSettings(settingsData.settings);
-    await renderStock();
   } catch (e) { msg(e.message, false); }
 }
 
 function renderPlans() {
-  $('#stock-plan').innerHTML = plansCache.map((p) => `<option value="${p.id}">${esc(p.name)} — ${fmt(p.price_brl)}</option>`).join('')
-    || '<option value="">Crie um plano primeiro</option>';
-  $('#plans-table').innerHTML = plansCache.length ? `<table><thead><tr><th>Plano</th><th>Preço</th><th>Estoque</th><th>Status</th><th></th></tr></thead><tbody>
+  $('#plans-table').innerHTML = plansCache.length ? `<table><thead><tr><th>Produto</th><th>Preço</th><th>Estoque</th><th>Status</th><th></th></tr></thead><tbody>
     ${plansCache.map((p) => `<tr>
       <td><b>${esc(p.name)}</b>${p.duration_label ? `<br><span class="small">${esc(p.duration_label)}</span>` : ''}</td>
       <td>${fmt(p.price_brl)}${p.old_price_brl ? `<br><span class="small"><s>${fmt(p.old_price_brl)}</s></span>` : ''}</td>
-      <td>${p.stock_available} disponível(is)</td>
-      <td>${p.active ? pill('available').replace('Disponível', 'Ativo') : pill('cancelled').replace('Cancelado', 'Inativo')}</td>
+      <td>${p.stock_available === null ? 'Ilimitado' : p.stock_available + ' exemplar(es)'}</td>
+      <td>${p.active ? pill('delivered').replace('Entregue', 'Ativo') : pill('cancelled').replace('Cancelado', 'Inativo')}</td>
       <td style="white-space:nowrap">
         <button class="btn small-btn ghost" data-edit-plan="${p.id}">Editar</button>
         <button class="btn small-btn ghost" data-del-plan="${p.id}">Excluir</button>
       </td></tr>`).join('')}
-    </tbody></table>` : '<p class="small">Nenhum plano criado ainda. Crie o primeiro abaixo.</p>';
+    </tbody></table>` : '<p class="small">Nenhum produto criado ainda. Crie o primeiro abaixo.</p>';
   document.querySelectorAll('[data-edit-plan]').forEach((b) => b.addEventListener('click', () => editPlan(Number(b.dataset.editPlan))));
   document.querySelectorAll('[data-del-plan]').forEach((b) => b.addEventListener('click', async () => {
-    if (!confirm('Excluir este plano? Se ele já tiver vendas, será apenas desativado.')) return;
-    try { const r = await api('/api/admin/plans/' + b.dataset.delPlan, { method: 'DELETE' }); msg(r.message || 'Plano excluído.'); refreshAll(); }
+    if (!confirm('Excluir este produto? Se ele já tiver pedidos, será apenas desativado.')) return;
+    try { const r = await api('/api/admin/plans/' + b.dataset.delPlan, { method: 'DELETE' }); msg(r.message || 'Produto excluído.'); refreshAll(); }
     catch (e) { msg(e.message, false); }
   }));
 }
@@ -99,18 +99,19 @@ function editPlan(id) {
   $('#plan-old-price').value = p.old_price_brl ? String(p.old_price_brl).replace('.', ',') : '';
   $('#plan-duration').value = p.duration_label || '';
   $('#plan-sort').value = p.sort || 0;
+  $('#plan-stock').value = p.stock_quantity === null ? '' : p.stock_quantity;
   $('#plan-desc').value = p.description || '';
   $('#plan-features').value = (p.features || []).join('\n');
   $('#plan-highlight').checked = !!p.highlight;
   $('#plan-active').checked = !!p.active;
-  $('#plan-form-title').textContent = 'Editar plano: ' + p.name;
+  $('#plan-form-title').textContent = 'Editar produto: ' + p.name;
   $('#plan-cancel').style.display = 'inline-block';
   $('#plan-name').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function resetPlanForm() {
-  ['plan-id', 'plan-name', 'plan-price', 'plan-old-price', 'plan-duration', 'plan-desc', 'plan-features'].forEach((id) => { $('#' + id).value = ''; });
+  ['plan-id', 'plan-name', 'plan-price', 'plan-old-price', 'plan-duration', 'plan-desc', 'plan-features', 'plan-stock'].forEach((id) => { $('#' + id).value = ''; });
   $('#plan-sort').value = 0; $('#plan-highlight').checked = false; $('#plan-active').checked = true;
-  $('#plan-form-title').textContent = 'Novo plano';
+  $('#plan-form-title').textContent = 'Novo produto';
   $('#plan-cancel').style.display = 'none';
 }
 async function savePlan() {
@@ -119,67 +120,52 @@ async function savePlan() {
     name: $('#plan-name').value, price_brl: $('#plan-price').value,
     old_price_brl: $('#plan-old-price').value || null,
     duration_label: $('#plan-duration').value, sort: Number($('#plan-sort').value || 0),
+    stock_quantity: $('#plan-stock').value === '' ? null : Number($('#plan-stock').value),
     description: $('#plan-desc').value, features: $('#plan-features').value,
     highlight: $('#plan-highlight').checked, active: $('#plan-active').checked,
   };
   try {
     await api(id ? '/api/admin/plans/' + id : '/api/admin/plans', { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
-    msg(id ? 'Plano atualizado.' : 'Plano criado e já visível na loja.');
+    msg(id ? 'Produto atualizado.' : 'Produto criado e já visível na loja.');
     resetPlanForm(); refreshAll();
   } catch (e) { msg(e.message, false); }
 }
 
-async function renderStock() {
-  const status = $('#stock-filter').value;
-  const { stock, total } = await api('/api/admin/stock' + (status ? '?status=' + status : ''));
-  $('#stock-table').innerHTML = stock.length ? `<p class="small">${total} dado(s)${total > stock.length ? ` — mostrando os ${stock.length} mais recentes` : ''}</p>
-    <table><thead><tr><th>Login</th><th>Plano</th><th>Link</th><th>Status</th><th></th></tr></thead><tbody>
-    ${stock.map((s) => `<tr>
-      <td><b>${esc(s.login)}</b>${s.note ? `<br><span class="small">${esc(s.note)}</span>` : ''}</td>
-      <td>${esc(s.plan_name)}</td>
-      <td style="word-break:break-all">${esc(s.link)}</td>
-      <td>${pill(s.status)}${s.order_id ? `<br><span class="small">pedido #${s.order_id}</span>` : ''}</td>
-      <td style="white-space:nowrap">
-        <button class="btn small-btn ghost" data-reveal="${s.id}">Ver senha</button>
-        ${s.status === 'available' ? `<button class="btn small-btn ghost" data-del-stock="${s.id}">Excluir</button>` : ''}
-      </td></tr>`).join('')}
-    </tbody></table>` : '<p class="small">Nenhum dado neste filtro.</p>';
-  document.querySelectorAll('[data-reveal]').forEach((b) => b.addEventListener('click', async () => {
-    try { const d = await api(`/api/admin/stock/${b.dataset.reveal}/reveal`, { method: 'POST', body: '{}' }); alert(`Login: ${d.login}\nSenha: ${d.password}\nLink: ${d.link}`); }
-    catch (e) { msg(e.message, false); }
-  }));
-  document.querySelectorAll('[data-del-stock]').forEach((b) => b.addEventListener('click', async () => {
-    if (!confirm('Excluir este dado do estoque?')) return;
-    try { await api('/api/admin/stock/' + b.dataset.delStock, { method: 'DELETE' }); msg('Dado excluído do estoque.'); refreshAll(); }
-    catch (e) { msg(e.message, false); }
-  }));
-}
-async function addStock() {
-  try {
-    const r = await api('/api/admin/stock', {
-      method: 'POST',
-      body: JSON.stringify({ plan_id: Number($('#stock-plan').value), bulk: $('#stock-bulk').value }),
-    });
-    msg(`${r.created} dado(s) cadastrado(s) no estoque.`);
-    $('#stock-bulk').value = '';
-    refreshAll();
-  } catch (e) { msg(e.message, false); }
-}
-
 function renderOrders(orders) {
-  $('#orders-table').innerHTML = orders.length ? `<table><thead><tr><th>#</th><th>Cliente</th><th>Plano</th><th>Valor</th><th>Status</th><th>E-mail</th><th></th></tr></thead><tbody>
+  $('#orders-table').innerHTML = orders.length ? `<table><thead><tr><th>#</th><th>Cliente e endereço</th><th>Produto</th><th>Total</th><th>Status</th><th>Ações</th></tr></thead><tbody>
     ${orders.map((o) => `<tr>
       <td>${o.id}<br><span class="small">${new Date(o.created_at).toLocaleString('pt-BR')}</span></td>
-      <td>${esc(o.customer_name || '—')}<br><span class="small">${esc(o.email)}</span></td>
+      <td><b>${esc(o.customer_name || '—')}</b><br><span class="small">${esc(o.email)}${o.phone ? ' · ' + esc(o.phone) : ''}</span>
+        <br><span class="small">${esc(o.address_line)}</span></td>
       <td>${esc(o.plan_name)}<br><span class="small">${o.payment_method === 'pix' ? 'Pix' : 'Cartão'}</span></td>
-      <td>${fmt(o.amount_brl)}</td>
-      <td>${pill(o.status)}${o.cancel_reason ? `<br><span class="small">${esc(o.cancel_reason)}</span>` : ''}</td>
-      <td>${o.status === 'delivered' ? pill(o.email_status) : '<span class="small">—</span>'}${o.email_error ? `<br><span class="small">${esc(o.email_error)}</span>` : ''}</td>
-      <td>${o.status === 'delivered' ? `<button class="btn small-btn ghost" data-resend="${o.id}">Reenviar e-mail</button>` : ''}</td>
+      <td>${fmt(o.amount_brl)}<br><span class="small">frete ${o.shipping_brl ? fmt(o.shipping_brl) : 'grátis'}</span></td>
+      <td>${pill(o.status)}
+        ${o.tracking_code ? `<br><span class="small">Rastreio: ${esc(o.tracking_code)}</span>` : ''}
+        ${o.cancel_reason ? `<br><span class="small">${esc(o.cancel_reason)}</span>` : ''}
+        <br><span class="small">${o.email_status === 'failed' ? '⚠️ e-mail de confirmação falhou' : ''}${o.shipping_email_status === 'failed' ? ' ⚠️ e-mail de rastreio falhou' : ''}</span></td>
+      <td style="min-width:210px">
+        ${o.status === 'paid' ? `<div class="copy-row"><input id="tracking-${o.id}" placeholder="Código de rastreio">
+          <button class="btn small-btn" data-ship="${o.id}">Postar</button></div>` : ''}
+        ${o.status === 'shipped' ? `<button class="btn small-btn ghost" data-delivered="${o.id}">Marcar entregue</button>` : ''}
+        ${['paid', 'shipped', 'delivered'].includes(o.status) ? `<button class="btn small-btn ghost" data-resend="${o.id}" data-kind="${o.status === 'paid' ? 'confirmation' : 'shipped'}">Reenviar e-mail</button>` : ''}
+      </td>
     </tr>`).join('')}
     </tbody></table>` : '<p class="small">Nenhum pedido ainda.</p>';
+  document.querySelectorAll('[data-ship]').forEach((b) => b.addEventListener('click', async () => {
+    const tracking = document.querySelector('#tracking-' + b.dataset.ship).value.trim();
+    if (!tracking && !confirm('Postar sem código de rastreio? O cliente recebe o e-mail de postagem sem código.')) return;
+    try {
+      const r = await api(`/api/admin/orders/${b.dataset.ship}/ship`, { method: 'POST', body: JSON.stringify({ tracking_code: tracking }) });
+      msg(r.email_sent ? 'Pedido postado e rastreio enviado ao cliente.' : 'Pedido postado, mas o e-mail falhou: ' + r.email_error, r.email_sent);
+      refreshAll();
+    } catch (e) { msg(e.message, false); }
+  }));
+  document.querySelectorAll('[data-delivered]').forEach((b) => b.addEventListener('click', async () => {
+    try { await api(`/api/admin/orders/${b.dataset.delivered}/delivered`, { method: 'POST', body: '{}' }); msg('Pedido marcado como entregue.'); refreshAll(); }
+    catch (e) { msg(e.message, false); }
+  }));
   document.querySelectorAll('[data-resend]').forEach((b) => b.addEventListener('click', async () => {
-    try { await api(`/api/admin/orders/${b.dataset.resend}/resend-email`, { method: 'POST', body: '{}' }); msg('E-mail reenviado ao comprador.'); refreshAll(); }
+    try { await api(`/api/admin/orders/${b.dataset.resend}/resend-email`, { method: 'POST', body: JSON.stringify({ kind: b.dataset.kind }) }); msg('E-mail reenviado ao cliente.'); refreshAll(); }
     catch (e) { msg(e.message, false); }
   }));
 }
@@ -189,6 +175,9 @@ function fillSettings(s) {
   $('#set-tagline').value = s.tagline || '';
   $('#set-whatsapp').value = s.support_whatsapp || '';
   $('#set-support-email').value = s.support_email || '';
+  $('#set-shipping-fixed').value = s.shipping_fixed_brl ? String(s.shipping_fixed_brl).replace('.', ',') : '';
+  $('#set-free-shipping').value = s.free_shipping_min_brl ? String(s.free_shipping_min_brl).replace('.', ',') : '';
+  $('#set-shipping-note').value = s.shipping_note || '';
   $('#set-mp-public').value = s.mercadopago_public_key || '';
   $('#mp-token-state').textContent = s.mercadopago_access_token_set ? '(já configurado)' : '(não configurado)';
   $('#set-smtp-host').value = s.smtp_host || '';
@@ -205,6 +194,9 @@ async function saveSettings() {
       body: JSON.stringify({
         store_name: $('#set-store-name').value, tagline: $('#set-tagline').value,
         support_whatsapp: $('#set-whatsapp').value, support_email: $('#set-support-email').value,
+        shipping_fixed_brl: $('#set-shipping-fixed').value || 0,
+        free_shipping_min_brl: $('#set-free-shipping').value || null,
+        shipping_note: $('#set-shipping-note').value,
         mercadopago_public_key: $('#set-mp-public').value,
         mercadopago_access_token: $('#set-mp-token').value,
         smtp_host: $('#set-smtp-host').value, smtp_port: Number($('#set-smtp-port').value),
@@ -223,8 +215,6 @@ $('#login-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') log
 $('#logout').addEventListener('click', logout);
 $('#plan-save').addEventListener('click', savePlan);
 $('#plan-cancel').addEventListener('click', resetPlanForm);
-$('#stock-add').addEventListener('click', addStock);
-$('#stock-filter').addEventListener('change', renderStock);
 $('#settings-save').addEventListener('click', saveSettings);
 $('#pw-save').addEventListener('click', async () => {
   try {

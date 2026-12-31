@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gerais Play — Painel da loja</title>
+<title>Receitas do Tayrone — Painel da loja</title>
 <link rel="icon" href="assets/logo.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header><div class="wrap nav">
   <img src="assets/logo.svg" alt="Gerais Play">
-  <div class="brand">Gerais <span>Play</span> <span class="small">painel da loja</span></div>
+  <div class="brand">Receitas do <span>Tayrone</span> <span class="small">painel da loja</span></div>
   <div class="spacer"></div>
   <a class="link" href="./">Ver loja</a>
   <button class="btn small-btn ghost" id="logout" style="display:none">Sair</button>
@@ -32,50 +32,35 @@
     <div class="msg" id="admin-msg"></div>
 
     <div class="card">
-      <h3>Planos</h3>
-      <p class="small">Você cria os planos aqui. Eles aparecem na loja na ordem definida, do menor número para o maior.</p>
+      <h3>Produtos / edições do book</h3>
+      <p class="small">Você cria os produtos aqui (ex.: Book Receitas do Tayrone, kit com 2, edição autografada). Eles aparecem na loja na ordem definida.</p>
       <div id="plans-table"></div>
-      <h4 id="plan-form-title">Novo plano</h4>
+      <h4 id="plan-form-title">Novo produto</h4>
       <input type="hidden" id="plan-id">
       <div class="form-grid">
-        <div class="field"><label>Nome do plano</label><input id="plan-name" placeholder="Ex.: Plano Mensal"></div>
+        <div class="field"><label>Nome do produto</label><input id="plan-name" placeholder="Ex.: Book Receitas do Tayrone"></div>
         <div class="field"><label>Preço (R$)</label><input id="plan-price" inputmode="decimal" placeholder="29,90"></div>
         <div class="field"><label>Preço antigo (opcional, riscado)</label><input id="plan-old-price" inputmode="decimal" placeholder="49,90"></div>
-        <div class="field"><label>Duração</label><input id="plan-duration" placeholder="Ex.: 30 dias"></div>
+        <div class="field"><label>Detalhe (opcional)</label><input id="plan-duration" placeholder="Ex.: Capa dura, 120 páginas"></div>
         <div class="field"><label>Ordem na loja</label><input id="plan-sort" type="number" value="0"></div>
+        <div class="field"><label>Estoque (exemplares)</label><input id="plan-stock" type="number" min="0" placeholder="Vazio = ilimitado"></div>
       </div>
       <div class="field"><label>Descrição</label><textarea id="plan-desc" rows="2"></textarea></div>
-      <div class="field"><label>Benefícios (um por linha)</label><textarea id="plan-features" rows="4" placeholder="Acesso completo&#10;Entrega imediata&#10;Suporte no WhatsApp"></textarea></div>
+      <div class="field"><label>Benefícios (um por linha)</label><textarea id="plan-features" rows="4" placeholder="Receitas testadas&#10;Envio pelos Correios&#10;Suporte no WhatsApp"></textarea></div>
       <div class="form-grid">
         <label class="check"><input type="checkbox" id="plan-highlight"> Destaque “Mais escolhido”</label>
         <label class="check"><input type="checkbox" id="plan-active" checked> Ativo na loja</label>
       </div>
       <div style="display:flex;gap:10px;margin-top:16px">
-        <button class="btn" id="plan-save" style="width:auto;padding:13px 26px">Salvar plano</button>
+        <button class="btn" id="plan-save" style="width:auto;padding:13px 26px">Salvar produto</button>
         <button class="btn ghost" id="plan-cancel" style="width:auto;padding:13px 26px;display:none">Cancelar edição</button>
       </div>
     </div>
 
-    <div class="card">
-      <h3>Estoque de dados de acesso</h3>
-      <p class="small">Cadastre os dados que você criou. Cada compra entrega <b>um</b> dado do plano escolhido e baixa do estoque automaticamente. As senhas ficam criptografadas no servidor.</p>
-      <div class="form-grid">
-        <div class="field"><label>Plano deste estoque</label><select id="stock-plan"></select></div>
-      </div>
-      <div class="field"><label>Cadastro em lote — um por linha: login;senha;link</label>
-        <textarea id="stock-bulk" rows="5" placeholder="usuario01;senha123;https://seu-link-de-acesso&#10;usuario02;senha456;https://seu-link-de-acesso"></textarea>
-        <p class="small">Observação opcional depois de outro ponto e vírgula: login;senha;link;observação</p>
-      </div>
-      <button class="btn" id="stock-add" style="width:auto;padding:13px 26px">Cadastrar dados no estoque</button>
-      <div class="form-grid" style="margin-top:20px">
-        <div class="field"><label>Filtrar por status</label>
-          <select id="stock-filter"><option value="">Todos</option><option value="available">Disponíveis</option><option value="reserved">Reservados</option><option value="sold">Vendidos</option></select></div>
-      </div>
-      <div id="stock-table"></div>
-    </div>
 
     <div class="card">
-      <h3>Pedidos</h3>
+      <h3>Pedidos e envios</h3>
+      <p class="small">Pedido pago fica “Aguardando envio”. Ao postar nos Correios, informe o código de rastreio e clique em Postar — o cliente recebe o código por e-mail.</p>
       <div id="orders-table"></div>
     </div>
 
@@ -87,6 +72,12 @@
         <div class="field"><label>E-mail de suporte</label><input id="set-support-email"></div>
       </div>
       <div class="field"><label>Frase de destaque da loja</label><input id="set-tagline"></div>
+      <h4>Frete (Correios)</h4>
+      <div class="form-grid">
+        <div class="field"><label>Frete fixo (R$)</label><input id="set-shipping-fixed" inputmode="decimal" placeholder="19,90"></div>
+        <div class="field"><label>Frete grátis a partir de (R$, opcional)</label><input id="set-free-shipping" inputmode="decimal" placeholder="Deixe vazio para não ter"></div>
+      </div>
+      <div class="field"><label>Aviso de postagem (aparece na loja e no e-mail)</label><input id="set-shipping-note"></div>
       <h4>Mercado Pago</h4>
       <div class="form-grid">
         <div class="field"><label>Public Key</label><input id="set-mp-public" placeholder="APP_USR-..."></div>
@@ -94,7 +85,7 @@
           <input id="set-mp-token" type="password" placeholder="Cole para trocar; vazio mantém o atual"></div>
       </div>
       <h4>E-mail de entrega (SMTP)</h4>
-      <p class="small">É o e-mail que envia o acesso ao comprador. Use o SMTP do seu provedor (ex.: Gmail com senha de app, Hostinger, etc.).</p>
+      <p class="small">É o e-mail que envia a confirmação e o rastreio ao comprador. Use o SMTP do seu provedor (ex.: Gmail com senha de app, Hostinger, etc.).</p>
       <div class="form-grid">
         <div class="field"><label>Servidor SMTP</label><input id="set-smtp-host" placeholder="smtp.gmail.com"></div>
         <div class="field"><label>Porta</label><input id="set-smtp-port" type="number" value="587"></div>
