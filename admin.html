@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerais Play — Painel da loja</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap nav">
+  <img src="assets/logo.svg" alt="Gerais Play">
+  <div class="brand">Gerais <span>Play</span> <span class="small">painel da loja</span></div>
+  <div class="spacer"></div>
+  <a class="link" href="./">Ver loja</a>
+  <button class="btn small-btn ghost" id="logout" style="display:none">Sair</button>
+</div></header>
+
+<main class="wrap">
+  <section id="login-view" style="max-width:420px;margin:60px auto">
+    <div class="card">
+      <h3>Entrar no painel</h3>
+      <div class="field"><label>Usuário</label><input id="login-user" autocomplete="username"></div>
+      <div class="field"><label>Senha</label><input id="login-pass" type="password" autocomplete="current-password"></div>
+      <div class="msg" id="login-msg"></div>
+      <button class="btn" id="login-btn">Entrar</button>
+    </div>
+  </section>
+
+  <section id="admin-view" style="display:none">
+    <div class="admin-grid" id="stats"></div>
+    <div class="msg" id="admin-msg"></div>
+
+    <div class="card">
+      <h3>Planos</h3>
+      <p class="small">Você cria os planos aqui. Eles aparecem na loja na ordem definida, do menor número para o maior.</p>
+      <div id="plans-table"></div>
+      <h4 id="plan-form-title">Novo plano</h4>
+      <input type="hidden" id="plan-id">
+      <div class="form-grid">
+        <div class="field"><label>Nome do plano</label><input id="plan-name" placeholder="Ex.: Plano Mensal"></div>
+        <div class="field"><label>Preço (R$)</label><input id="plan-price" inputmode="decimal" placeholder="29,90"></div>
+        <div class="field"><label>Preço antigo (opcional, riscado)</label><input id="plan-old-price" inputmode="decimal" placeholder="49,90"></div>
+        <div class="field"><label>Duração</label><input id="plan-duration" placeholder="Ex.: 30 dias"></div>
+        <div class="field"><label>Ordem na loja</label><input id="plan-sort" type="number" value="0"></div>
+      </div>
+      <div class="field"><label>Descrição</label><textarea id="plan-desc" rows="2"></textarea></div>
+      <div class="field"><label>Benefícios (um por linha)</label><textarea id="plan-features" rows="4" placeholder="Acesso completo&#10;Entrega imediata&#10;Suporte no WhatsApp"></textarea></div>
+      <div class="form-grid">
+        <label class="check"><input type="checkbox" id="plan-highlight"> Destaque “Mais escolhido”</label>
+        <label class="check"><input type="checkbox" id="plan-active" checked> Ativo na loja</label>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn" id="plan-save" style="width:auto;padding:13px 26px">Salvar plano</button>
+        <button class="btn ghost" id="plan-cancel" style="width:auto;padding:13px 26px;display:none">Cancelar edição</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Estoque de dados de acesso</h3>
+      <p class="small">Cadastre os dados que você criou. Cada compra entrega <b>um</b> dado do plano escolhido e baixa do estoque automaticamente. As senhas ficam criptografadas no servidor.</p>
+      <div class="form-grid">
+        <div class="field"><label>Plano deste estoque</label><select id="stock-plan"></select></div>
+      </div>
+      <div class="field"><label>Cadastro em lote — um por linha: login;senha;link</label>
+        <textarea id="stock-bulk" rows="5" placeholder="usuario01;senha123;https://seu-link-de-acesso&#10;usuario02;senha456;https://seu-link-de-acesso"></textarea>
+        <p class="small">Observação opcional depois de outro ponto e vírgula: login;senha;link;observação</p>
+      </div>
+      <button class="btn" id="stock-add" style="width:auto;padding:13px 26px">Cadastrar dados no estoque</button>
+      <div class="form-grid" style="margin-top:20px">
+        <div class="field"><label>Filtrar por status</label>
+          <select id="stock-filter"><option value="">Todos</option><option value="available">Disponíveis</option><option value="reserved">Reservados</option><option value="sold">Vendidos</option></select></div>
+      </div>
+      <div id="stock-table"></div>
+    </div>
+
+    <div class="card">
+      <h3>Pedidos</h3>
+      <div id="orders-table"></div>
+    </div>
+
+    <div class="card">
+      <h3>Configurações</h3>
+      <div class="form-grid">
+        <div class="field"><label>Nome da loja</label><input id="set-store-name"></div>
+        <div class="field"><label>WhatsApp de suporte</label><input id="set-whatsapp" placeholder="(00) 00000-0000"></div>
+        <div class="field"><label>E-mail de suporte</label><input id="set-support-email"></div>
+      </div>
+      <div class="field"><label>Frase de destaque da loja</label><input id="set-tagline"></div>
+      <h4>Mercado Pago</h4>
+      <div class="form-grid">
+        <div class="field"><label>Public Key</label><input id="set-mp-public" placeholder="APP_USR-..."></div>
+        <div class="field"><label>Access Token <span class="small" id="mp-token-state"></span></label>
+          <input id="set-mp-token" type="password" placeholder="Cole para trocar; vazio mantém o atual"></div>
+      </div>
+      <h4>E-mail de entrega (SMTP)</h4>
+      <p class="small">É o e-mail que envia o acesso ao comprador. Use o SMTP do seu provedor (ex.: Gmail com senha de app, Hostinger, etc.).</p>
+      <div class="form-grid">
+        <div class="field"><label>Servidor SMTP</label><input id="set-smtp-host" placeholder="smtp.gmail.com"></div>
+        <div class="field"><label>Porta</label><input id="set-smtp-port" type="number" value="587"></div>
+        <div class="field"><label>Usuário do e-mail</label><input id="set-smtp-user" placeholder="loja@seudominio.com.br"></div>
+        <div class="field"><label>Senha do e-mail <span class="small" id="smtp-pass-state"></span></label>
+          <input id="set-smtp-pass" type="password" placeholder="Cole para trocar; vazio mantém a atual"></div>
+        <div class="field"><label>Remetente (nome &lt;e-mail&gt;)</label><input id="set-email-from" placeholder="Gerais Play &lt;loja@seudominio.com.br&gt;"></div>
+        <label class="check"><input type="checkbox" id="set-smtp-secure"> Conexão segura SSL (porta 465)</label>
+      </div>
+      <button class="btn" id="settings-save" style="width:auto;padding:13px 26px;margin-top:14px">Salvar configurações</button>
+    </div>
+
+    <div class="card">
+      <h3>Trocar senha do painel</h3>
+      <div class="form-grid">
+        <div class="field"><label>Senha atual</label><input id="pw-current" type="password"></div>
+        <div class="field"><label>Nova senha</label><input id="pw-new" type="password"></div>
+      </div>
+      <button class="btn ghost" id="pw-save" style="width:auto;padding:13px 26px">Trocar senha</button>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

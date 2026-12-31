@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerais Play — Loja</title>
+<meta name="description" content="Escolha seu plano, pague no Pix ou cartão e receba seu acesso na hora, na tela e por e-mail.">
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="style.css">
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+  <img src="assets/logo.svg" alt="Gerais Play">
+  <div class="brand">Gerais <span>Play</span></div>
+  <div class="spacer"></div>
+  <a class="link" href="#planos">Planos</a>
+  <a class="link" href="#como-funciona">Como funciona</a>
+  <a class="link" href="#faq">Dúvidas</a>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Seu acesso, <em>entregue na hora</em> após o pagamento.</h1>
+      <p id="tagline">Escolha o plano, pague no Pix ou no cartão sem sair desta página e receba seu login e link de acesso na tela e por e-mail.</p>
+      <div class="badges">
+        <span class="badge">⚡ Entrega automática</span>
+        <span class="badge">💠 Pix aprovado na hora</span>
+        <span class="badge">💳 Cartão em até 12x</span>
+        <span class="badge">✉️ Acesso também por e-mail</span>
+      </div>
+    </div>
+    <img class="hero-logo" src="assets/logo.svg" alt="Logo Gerais Play">
+  </section>
+
+  <h2 class="section" id="planos">Planos</h2>
+  <p class="sub">Pagamento processado pelo Mercado Pago. Seu acesso é liberado automaticamente assim que o pagamento aprova.</p>
+  <div id="plans" class="plans"><div class="empty">Carregando planos…</div></div>
+
+  <h2 class="section" id="como-funciona">Como funciona</h2>
+  <p class="sub">Três passos, sem espera e sem precisar chamar ninguém.</p>
+  <div class="steps">
+    <div class="step"><b class="num">1</b><div><b>Escolha o plano</b><p>Clique em comprar e informe seu nome e e-mail. Confira o e-mail: o acesso também vai para ele.</p></div></div>
+    <div class="step"><b class="num">2</b><div><b>Pague aqui mesmo</b><p>Pix com QR Code na tela ou cartão de crédito, tudo dentro da loja, pelo Mercado Pago.</p></div></div>
+    <div class="step"><b class="num">3</b><div><b>Receba seu acesso</b><p>Assim que o pagamento aprova, seu login, senha e link aparecem na tela e chegam no seu e-mail.</p></div></div>
+  </div>
+
+  <h2 class="section" id="faq">Dúvidas frequentes</h2>
+  <p class="sub"></p>
+  <details><summary><b>Quanto tempo leva para receber?</b></summary><p>No Pix, normalmente poucos segundos após pagar. No cartão, assim que o banco aprova. A entrega é automática: aparece na tela e chega por e-mail.</p></details>
+  <details><summary><b>Paguei e fechei a página. E agora?</b></summary><p>Seu acesso também é enviado para o e-mail informado na compra. Confira a caixa de entrada e o spam. Se não encontrar, fale com o suporte informando o e-mail da compra.</p></details>
+  <details><summary><b>Quais formas de pagamento são aceitas?</b></summary><p>Pix e cartão de crédito, processados pelo Mercado Pago dentro da própria loja.</p></details>
+  <details><summary><b>Posso compartilhar meu acesso?</b></summary><p>Não. O login é pessoal; compartilhar pode bloquear o acesso sem reembolso.</p></details>
+</main>
+
+<footer><div class="wrap">
+  <div id="support"></div>
+  <p>© <span id="year"></span> Gerais Play. Todos os direitos reservados.</p>
+</div></footer>
+
+<div class="modal-back" id="modal-back">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="close-x" id="modal-close" aria-label="Fechar">×</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
