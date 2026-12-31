@@ -87,3 +87,5 @@ th{color:var(--muted)}
 .btn.small-btn{width:auto;padding:8px 14px;border-radius:10px;font-size:.9rem}
 .check{display:flex;gap:9px;align-items:center;font-weight:600}.check input{width:auto}
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:36px}.hero-logo{order:-1;width:min(210px,60vw)}}
+.delivery .val a.btn{text-align:center;text-decoration:none}
+.pill.paid{color:var(--ok);border-color:var(--ok)}

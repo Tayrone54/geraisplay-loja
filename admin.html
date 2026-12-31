@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Receitas do Tayrone — Painel da loja</title>
+<title>Panela Esperta — Painel da loja</title>
 <link rel="icon" href="assets/logo.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header><div class="wrap nav">
   <img src="assets/logo.svg" alt="Gerais Play">
-  <div class="brand">Receitas do <span>Tayrone</span> <span class="small">painel da loja</span></div>
+  <div class="brand">Panela <span>Esperta</span> <span class="small">painel da loja</span></div>
   <div class="spacer"></div>
   <a class="link" href="./">Ver loja</a>
   <button class="btn small-btn ghost" id="logout" style="display:none">Sair</button>
@@ -32,23 +32,23 @@
     <div class="msg" id="admin-msg"></div>
 
     <div class="card">
-      <h3>Produtos / edições do book</h3>
-      <p class="small">Você cria os produtos aqui (ex.: Book Receitas do Tayrone, kit com 2, edição autografada). Eles aparecem na loja na ordem definida.</p>
+      <h3>Produtos digitais</h3>
+      <p class="small">Os 5 volumes e o kit já vêm cadastrados. Você pode editar nome, preço, descrição e quais books cada produto entrega. Produto digital não tem estoque nem frete: pagou, o sistema entrega os PDFs na tela e por e-mail.</p>
       <div id="plans-table"></div>
       <h4 id="plan-form-title">Novo produto</h4>
       <input type="hidden" id="plan-id">
       <div class="form-grid">
-        <div class="field"><label>Nome do produto</label><input id="plan-name" placeholder="Ex.: Book Receitas do Tayrone"></div>
-        <div class="field"><label>Preço (R$)</label><input id="plan-price" inputmode="decimal" placeholder="29,90"></div>
-        <div class="field"><label>Preço antigo (opcional, riscado)</label><input id="plan-old-price" inputmode="decimal" placeholder="49,90"></div>
-        <div class="field"><label>Detalhe (opcional)</label><input id="plan-duration" placeholder="Ex.: Capa dura, 120 páginas"></div>
+        <div class="field"><label>Nome do produto</label><input id="plan-name" placeholder="Ex.: Kit Completo Panela Esperta"></div>
+        <div class="field"><label>Preço (R$)</label><input id="plan-price" inputmode="decimal" placeholder="59,90"></div>
+        <div class="field"><label>Preço antigo (opcional, riscado)</label><input id="plan-old-price" inputmode="decimal" placeholder="124,50"></div>
+        <div class="field"><label>Detalhe (opcional)</label><input id="plan-duration" placeholder="Ex.: 5 books · 128 receitas · PDF"></div>
         <div class="field"><label>Ordem na loja</label><input id="plan-sort" type="number" value="0"></div>
-        <div class="field"><label>Estoque (exemplares)</label><input id="plan-stock" type="number" min="0" placeholder="Vazio = ilimitado"></div>
       </div>
+      <div class="field"><label>Books entregues neste produto</label><div id="plan-files"></div></div>
       <div class="field"><label>Descrição</label><textarea id="plan-desc" rows="2"></textarea></div>
-      <div class="field"><label>Benefícios (um por linha)</label><textarea id="plan-features" rows="4" placeholder="Receitas testadas&#10;Envio pelos Correios&#10;Suporte no WhatsApp"></textarea></div>
+      <div class="field"><label>Benefícios (um por linha)</label><textarea id="plan-features" rows="4" placeholder="Entrega imediata em PDF&#10;Garantia de 7 dias"></textarea></div>
       <div class="form-grid">
-        <label class="check"><input type="checkbox" id="plan-highlight"> Destaque “Mais escolhido”</label>
+        <label class="check"><input type="checkbox" id="plan-highlight"> Destaque “Oferta principal”</label>
         <label class="check"><input type="checkbox" id="plan-active" checked> Ativo na loja</label>
       </div>
       <div style="display:flex;gap:10px;margin-top:16px">
@@ -57,10 +57,9 @@
       </div>
     </div>
 
-
     <div class="card">
-      <h3>Pedidos e envios</h3>
-      <p class="small">Pedido pago fica “Aguardando envio”. Ao postar nos Correios, informe o código de rastreio e clique em Postar — o cliente recebe o código por e-mail.</p>
+      <h3>Pedidos e entregas</h3>
+      <p class="small">Pedido pago é entregue automaticamente (links de download na tela e por e-mail, válidos por 30 dias). Se o cliente perder o e-mail ou os links vencerem, clique em “Reenviar entrega” para mandar links novos.</p>
       <div id="orders-table"></div>
     </div>
 
@@ -72,12 +71,6 @@
         <div class="field"><label>E-mail de suporte</label><input id="set-support-email"></div>
       </div>
       <div class="field"><label>Frase de destaque da loja</label><input id="set-tagline"></div>
-      <h4>Frete (Correios)</h4>
-      <div class="form-grid">
-        <div class="field"><label>Frete fixo (R$)</label><input id="set-shipping-fixed" inputmode="decimal" placeholder="19,90"></div>
-        <div class="field"><label>Frete grátis a partir de (R$, opcional)</label><input id="set-free-shipping" inputmode="decimal" placeholder="Deixe vazio para não ter"></div>
-      </div>
-      <div class="field"><label>Aviso de postagem (aparece na loja e no e-mail)</label><input id="set-shipping-note"></div>
       <h4>Mercado Pago</h4>
       <div class="form-grid">
         <div class="field"><label>Public Key</label><input id="set-mp-public" placeholder="APP_USR-..."></div>
@@ -85,14 +78,14 @@
           <input id="set-mp-token" type="password" placeholder="Cole para trocar; vazio mantém o atual"></div>
       </div>
       <h4>E-mail de entrega (SMTP)</h4>
-      <p class="small">É o e-mail que envia a confirmação e o rastreio ao comprador. Use o SMTP do seu provedor (ex.: Gmail com senha de app, Hostinger, etc.).</p>
+      <p class="small">É o e-mail que envia os links de download ao comprador. Use o SMTP do seu provedor (ex.: Gmail com senha de app, Hostinger, etc.). Sem SMTP, a entrega na tela funciona, mas o e-mail fica marcado como falhou.</p>
       <div class="form-grid">
         <div class="field"><label>Servidor SMTP</label><input id="set-smtp-host" placeholder="smtp.gmail.com"></div>
         <div class="field"><label>Porta</label><input id="set-smtp-port" type="number" value="587"></div>
         <div class="field"><label>Usuário do e-mail</label><input id="set-smtp-user" placeholder="loja@seudominio.com.br"></div>
         <div class="field"><label>Senha do e-mail <span class="small" id="smtp-pass-state"></span></label>
           <input id="set-smtp-pass" type="password" placeholder="Cole para trocar; vazio mantém a atual"></div>
-        <div class="field"><label>Remetente (nome &lt;e-mail&gt;)</label><input id="set-email-from" placeholder="Gerais Play &lt;loja@seudominio.com.br&gt;"></div>
+        <div class="field"><label>Remetente (nome &lt;e-mail&gt;)</label><input id="set-email-from" placeholder="Panela Esperta &lt;loja@seudominio.com.br&gt;"></div>
         <label class="check"><input type="checkbox" id="set-smtp-secure"> Conexão segura SSL (porta 465)</label>
       </div>
       <button class="btn" id="settings-save" style="width:auto;padding:13px 26px;margin-top:14px">Salvar configurações</button>

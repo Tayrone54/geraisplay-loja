@@ -13,11 +13,6 @@ async function api(path, options = {}) {
   if (!res.ok) throw new Error(data.error || 'Algo deu errado. Tente de novo.');
   return data;
 }
-function shippingFor(plan) {
-  if (!storeConfig) return 0;
-  if (storeConfig.free_shipping_min_brl && plan.price_brl >= storeConfig.free_shipping_min_brl) return 0;
-  return storeConfig.shipping_fixed_brl || 0;
-}
 
 async function loadStore() {
   $('#year').textContent = new Date().getFullYear();
@@ -46,11 +41,9 @@ function renderPlans(plans) {
     $('#plans').innerHTML = '<div class="empty">Nenhum produto disponível no momento. Volte em breve.</div>';
     return;
   }
-  $('#plans').innerHTML = plans.map((p) => {
-    const ship = shippingFor(p);
-    return `
+  $('#plans').innerHTML = plans.map((p) => `
     <article class="plan ${p.highlight ? 'highlight' : ''}">
-      ${p.highlight ? '<span class="tag">Mais escolhido</span>' : ''}
+      ${p.highlight ? '<span class="tag">Oferta principal</span>' : ''}
       <h3>${esc(p.name)}</h3>
       ${p.duration_label ? `<div class="duration">${esc(p.duration_label)}</div>` : ''}
       ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ''}
@@ -58,12 +51,10 @@ function renderPlans(plans) {
       <div class="price">
         ${p.old_price_brl ? `<span class="old">${fmt(p.old_price_brl)}</span>` : ''}
         <span class="now">${fmt(p.price_brl)}</span>
-        <div class="small">${ship ? `+ ${fmt(ship)} de frete` : 'Frete grátis'}</div>
+        <div class="small">Entrega imediata em PDF · sem frete</div>
       </div>
-      <button class="btn" data-buy="${p.id}" ${p.sold_out ? 'disabled' : ''}>${p.sold_out ? 'Esgotado' : 'Comprar agora'}</button>
-      ${!p.sold_out && p.stock_available !== null && p.stock_available <= 5 ? `<div class="stock-note low">Restam só ${p.stock_available} exemplar(es)</div>` : ''}
-    </article>`;
-  }).join('');
+      <button class="btn" data-buy="${p.id}">Comprar e baixar agora</button>
+    </article>`).join('');
   document.querySelectorAll('[data-buy]').forEach((btn) => {
     btn.addEventListener('click', () => openCheckout(plans.find((p) => p.id === Number(btn.dataset.buy))));
   });
@@ -80,39 +71,22 @@ $('#modal-back').addEventListener('click', (e) => { if (e.target.id === 'modal-b
 
 function openCheckout(plan) {
   selectedPlan = plan;
-  const ship = shippingFor(plan);
-  const total = plan.price_brl + ship;
+  const total = plan.price_brl;
   const cardEnabled = storeConfig?.gateways?.card;
   openModal(`
     <h3>${esc(plan.name)}</h3>
-    <p class="muted">Book físico, envio pelos Correios.<br>
-    Produto <b style="color:var(--text)">${fmt(plan.price_brl)}</b> + frete <b style="color:var(--text)">${ship ? fmt(ship) : 'grátis'}</b>
-    = <b style="color:var(--text)">${fmt(total)}</b></p>
+    <p class="muted">Book digital em PDF, entrega imediata após o pagamento.<br>
+    Total <b style="color:var(--text)">${fmt(total)}</b> · sem frete</p>
     <div class="field"><label for="buyer-name">Nome completo</label><input id="buyer-name" autocomplete="name"></div>
-    <div class="form-grid">
-      <div class="field"><label for="buyer-email">E-mail</label><input id="buyer-email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
-      <div class="field"><label for="buyer-phone">WhatsApp (com DDD)</label><input id="buyer-phone" autocomplete="tel" placeholder="(00) 00000-0000"></div>
-    </div>
-    <div class="form-grid">
-      <div class="field"><label for="addr-cep">CEP</label><input id="addr-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"></div>
-      <div class="field"><label for="addr-uf">UF</label><input id="addr-uf" maxlength="2" placeholder="MG" style="text-transform:uppercase"></div>
-    </div>
-    <div class="field"><label for="addr-street">Rua / Avenida</label><input id="addr-street" autocomplete="street-address"></div>
-    <div class="form-grid">
-      <div class="field"><label for="addr-number">Número</label><input id="addr-number"></div>
-      <div class="field"><label for="addr-complement">Complemento (opcional)</label><input id="addr-complement" placeholder="Apto, bloco..."></div>
-    </div>
-    <div class="form-grid">
-      <div class="field"><label for="addr-district">Bairro</label><input id="addr-district"></div>
-      <div class="field"><label for="addr-city">Cidade</label><input id="addr-city"></div>
-    </div>
+    <div class="field"><label for="buyer-email">E-mail (os books chegam nele)</label><input id="buyer-email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
+    <div class="field"><label for="buyer-phone">WhatsApp (com DDD)</label><input id="buyer-phone" autocomplete="tel" placeholder="(00) 00000-0000"></div>
     <div class="tabs">
       <button id="tab-pix" class="active">💠 Pix</button>
       <button id="tab-card" ${cardEnabled ? '' : 'disabled title="Cartão indisponível no momento"'}>💳 Cartão</button>
     </div>
     <div id="pay-area"></div>
     <div class="msg" id="pay-msg"></div>
-    <p class="small" style="text-align:center">Pagamento pelo Mercado Pago. ${esc(storeConfig?.shipping_note || '')}</p>`);
+    <p class="small" style="text-align:center">Pagamento pelo Mercado Pago. ${esc(storeConfig?.delivery_note || 'Entrega imediata após a confirmação do pagamento.')}</p>`);
   const showPix = () => {
     $('#tab-pix').classList.add('active'); $('#tab-card').classList.remove('active');
     if (cardBrick) { cardBrick.unmount?.(); cardBrick = null; }
@@ -134,12 +108,6 @@ function buyer() {
     name: $('#buyer-name').value.trim(),
     email: $('#buyer-email').value.trim(),
     phone: $('#buyer-phone').value.trim(),
-    address: {
-      cep: $('#addr-cep').value, uf: $('#addr-uf').value.trim(),
-      street: $('#addr-street').value.trim(), number: $('#addr-number').value.trim(),
-      complement: $('#addr-complement').value.trim(),
-      district: $('#addr-district').value.trim(), city: $('#addr-city').value.trim(),
-    },
   };
 }
 function payError(message) {
@@ -148,19 +116,16 @@ function payError(message) {
 }
 function validBuyer() {
   const b = buyer();
-  if (b.name.length < 3) { payError('Informe seu nome completo para a entrega.'); return false; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)) { payError('Informe um e-mail válido — a confirmação e o rastreio vão para ele.'); return false; }
-  if (b.address.cep.replace(/\D/g, '').length !== 8) { payError('Informe um CEP válido com 8 números.'); return false; }
-  if (!b.address.street || !b.address.number || !b.address.district || !b.address.city || b.address.uf.length !== 2) {
-    payError('Preencha o endereço completo: rua, número, bairro, cidade e UF.'); return false;
-  }
+  if (b.name.length < 3) { payError('Informe seu nome.'); return false; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)) { payError('Informe um e-mail válido — os books são entregues nele.'); return false; }
+  if (b.phone.replace(/\D/g, '').length < 10) { payError('Informe seu WhatsApp com DDD.'); return false; }
   return true;
 }
 
 async function payPix() {
   if (!validBuyer()) return;
   const btn = $('#pay-pix');
-  const total = selectedPlan.price_brl + shippingFor(selectedPlan);
+  const total = selectedPlan.price_brl;
   btn.disabled = true; btn.textContent = 'Gerando Pix…';
   try {
     const data = await api('/api/checkout/pix', {
@@ -169,13 +134,13 @@ async function payPix() {
     });
     openModal(`
       <h3>Pague com Pix</h3>
-      <p class="muted">${esc(selectedPlan.name)} · total <b style="color:var(--text)">${fmt(data.amount_brl)}</b> (frete incluso)</p>
+      <p class="muted">${esc(selectedPlan.name)} · total <b style="color:var(--text)">${fmt(data.amount_brl)}</b></p>
       ${data.qr_code_base64 ? `<img class="qr" alt="QR Code Pix" src="data:image/png;base64,${data.qr_code_base64}">` : ''}
       <div class="field"><label>Pix copia e cola</label>
         <div class="copy-row"><input id="pix-code" readonly value="${esc(data.qr_code || '')}">
         <button class="btn" id="copy-pix">Copiar</button></div></div>
       <div class="spinner"></div>
-      <p class="muted" style="text-align:center">Aguardando o pagamento… Assim que aprovar, seu pedido é confirmado aqui e por e-mail.</p>`);
+      <p class="muted" style="text-align:center">Aguardando o pagamento… Assim que aprovar, seus books são liberados aqui e no seu e-mail.</p>`);
     $('#copy-pix').addEventListener('click', async () => {
       await navigator.clipboard.writeText($('#pix-code').value).catch(() => $('#pix-code').select());
       $('#copy-pix').textContent = 'Copiado ✓';
@@ -207,7 +172,7 @@ async function mountCardBrick(plan, total) {
             if (data.status === 'approved' && data.order) renderConfirmation(data.order);
             else {
               openModal(`<h3>Pagamento em análise</h3><div class="spinner"></div>
-                <p class="muted" style="text-align:center">O banco está confirmando. Assim que aprovar, seu pedido é confirmado aqui e por e-mail.</p>`);
+                <p class="muted" style="text-align:center">O banco está confirmando. Assim que aprovar, seus books são liberados aqui e no seu e-mail.</p>`);
               pollOrder(data.order_id, data.order_token);
             }
           } catch (e) { payError(e.message); reject(); }
@@ -239,30 +204,23 @@ async function showOrder(orderId, token) {
     const { order } = await api(`/api/orders/${orderId}?t=${encodeURIComponent(token)}`);
     if (['paid', 'shipped', 'delivered'].includes(order.status)) renderConfirmation(order);
     else if (order.status === 'pending') {
-      openModal('<h3>Aguardando pagamento</h3><div class="spinner"></div><p class="muted" style="text-align:center">Assim que o pagamento aprovar, seu pedido é confirmado aqui.</p>');
+      openModal('<h3>Aguardando pagamento</h3><div class="spinner"></div><p class="muted" style="text-align:center">Assim que o pagamento aprovar, seus books são liberados aqui.</p>');
       pollOrder(orderId, token);
     }
   } catch { /* link inválido: só mostra a vitrine */ }
 }
 function renderConfirmation(order) {
-  const shipped = ['shipped', 'delivered'].includes(order.status);
+  const downloads = order.downloads || [];
   openModal(`
     <h3>🎉 Pedido #${order.id} confirmado!</h3>
-    <p class="muted">Pagamento aprovado. Enviamos a confirmação para <b style="color:var(--text)">${esc(order.email)}</b>.</p>
+    <p class="muted">Pagamento aprovado. Baixe seus books agora — os mesmos links foram enviados para <b style="color:var(--text)">${esc(order.email)}</b> e valem por 30 dias.</p>
     <div class="delivery">
       <div class="row"><label>Produto</label><div class="val"><code>${esc(order.plan_name)}</code></div></div>
-      <div class="row"><label>Total pago</label><div class="val"><code>${fmt(order.amount_brl)} (frete ${order.shipping_brl ? fmt(order.shipping_brl) : 'grátis'})</code></div></div>
-      <div class="row"><label>Entrega</label><div class="val"><code>${esc(order.city)}/${esc(order.uf)} — pelos Correios</code></div></div>
-      ${shipped && order.tracking_code ? `<div class="row"><label>Código de rastreio</label><div class="val"><code>${esc(order.tracking_code)}</code><button class="btn" data-copy="${esc(order.tracking_code)}">Copiar</button></div></div>` : ''}
+      <div class="row"><label>Total pago</label><div class="val"><code>${fmt(order.amount_brl)}</code></div></div>
+      ${downloads.map((d) => `<div class="row"><label>${esc(d.title)}</label><div class="val"><a class="btn" href="${esc(d.url)}" download>⬇️ Baixar PDF</a></div></div>`).join('')}
     </div>
-    <p class="muted">${shipped
-      ? 'Seu book já foi postado. Acompanhe pelo código de rastreio no site dos Correios.'
-      : esc(storeConfig?.shipping_note || 'Você receberá outro e-mail com o código de rastreio quando o book for postado.')}</p>
+    <p class="muted">Guarde os PDFs no seu aparelho. Se os links vencerem ou não encontrar o e-mail, fale com o suporte informando o número do pedido.</p>
     <button class="btn" onclick="document.querySelector('#modal-close').click()">Fechar</button>`);
-  document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(btn.dataset.copy).catch(() => {});
-    btn.textContent = 'Copiado ✓';
-  }));
   loadPlans();
 }
 
