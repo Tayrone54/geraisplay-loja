@@ -27,7 +27,8 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 a{color:var(--terra-dark)}
 button{font:inherit;cursor:pointer}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:var(--header);border-bottom:1px solid var(--border)}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border)}
+body.modal-open{overflow:hidden}
 .nav{display:flex;align-items:center;gap:14px;padding:12px 0}
 .nav img{width:48px;height:48px;border-radius:14px;object-fit:cover;box-shadow:0 6px 18px rgba(122,72,32,.22)}
 .brand{font-weight:900;font-size:1.3rem;letter-spacing:.2px;color:var(--text)}
@@ -89,10 +90,10 @@ footer{border-top:1px solid var(--border);margin-top:72px;padding:34px 0 40px;co
 .footer-brand span{color:var(--terra)}
 .empty{border:1px dashed var(--border);border-radius:18px;padding:36px;text-align:center;color:var(--muted);background:var(--surface)}
 /* modal checkout */
-.modal-back{position:fixed;inset:0;background:rgba(30,16,8,.62);backdrop-filter:blur(6px);display:none;place-items:center;z-index:50;padding:16px}
+.modal-back{position:fixed;inset:0;background:rgba(30,16,8,.74);display:none;place-items:center;z-index:50;padding:16px}
 .modal-back.open{display:grid}
 .modal{background:var(--surface);border:1px solid var(--border);border-radius:24px;max-width:520px;width:100%;
-  max-height:92vh;overflow:auto;padding:26px;box-shadow:var(--shadow)}
+  max-height:92vh;overflow:auto;overscroll-behavior:contain;padding:26px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
 .modal h3{margin:0 0 4px;font-size:1.35rem}.modal .muted{color:var(--muted)}
 .field{margin:14px 0}.field label{display:block;font-weight:800;margin-bottom:6px;font-size:.94rem}
 input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;

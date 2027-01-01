@@ -75,9 +75,10 @@ function renderPlans(plans) {
   });
 }
 
-function openModal(html) { $('#modal-body').innerHTML = html; $('#modal-back').classList.add('open'); }
+function openModal(html) { $('#modal-body').innerHTML = html; $('#modal-back').classList.add('open'); document.body.classList.add('modal-open'); }
 function closeModal() {
   $('#modal-back').classList.remove('open');
+  document.body.classList.remove('modal-open');
   clearInterval(pollTimer);
   if (cardBrick) { cardBrick.unmount?.(); cardBrick = null; }
 }
@@ -127,7 +128,7 @@ function buyer() {
 }
 function payError(message) {
   const el = $('#pay-msg');
-  if (el) { el.className = 'msg err'; el.textContent = message; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  if (el) { el.className = 'msg err'; el.textContent = message; }
 }
 function validBuyer() {
   const b = buyer();
@@ -167,8 +168,24 @@ async function payPix() {
   }
 }
 
+let mpSdkPromise = null;
+function loadMpSdk() {
+  if (window.MercadoPago) return Promise.resolve();
+  if (!mpSdkPromise) {
+    mpSdkPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://sdk.mercadopago.com/js/v2';
+      s.onload = resolve;
+      s.onerror = () => { mpSdkPromise = null; reject(new Error('sdk')); };
+      document.head.appendChild(s);
+    });
+  }
+  return mpSdkPromise;
+}
+
 async function mountCardBrick(plan, total) {
   try {
+    await loadMpSdk();
     const mp = new window.MercadoPago(storeConfig.mercadopago_public_key, { locale: 'pt-BR' });
     cardBrick = await mp.bricks().create('cardPayment', 'card-brick', {
       initialization: { amount: total },
